@@ -1,0 +1,30 @@
+name: open-pr
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        required: true
+      branch:
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: open
+        env:
+          P: ${{ inputs.path }}
+          BRANCH: ${{ inputs.branch }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          date > "$P"
+          git add "$P"
+          git commit -m "test change $BRANCH"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "$BRANCH" --body "ruleset test"
